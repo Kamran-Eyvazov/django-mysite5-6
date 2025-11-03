@@ -1,0 +1,10 @@
+<h1>Son 5 sual</h1>
+{% if latest_question_list %}
+  <ul>
+  {% for question in latest_question_list %}
+    <li>{{ question.question_text }}</li>
+  {% endfor %}
+  </ul>
+{% else %}
+  <p>Hələlik sual yoxdur.</p>
+{% endif %}

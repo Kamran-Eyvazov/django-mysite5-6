@@ -1,6 +1,9 @@
-from django.shortcuts import render
-from .models import Question
-from django.http import HttpResponse
+from django.db.models import F
+from django.http import HttpResponseRedirect
+from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
+
+from .models import Question, Choice
 
 
 def index(request):
@@ -9,13 +12,39 @@ def index(request):
     return render(request, "polls/index.html", context)
 
 
-
 def detail(request, question_id):
-    return HttpResponse(f"Bu {question_id} nömrəli sualdır.")
+    question = get_object_or_404(Question, pk=question_id)
+    return render(request, "polls/detail.html", {"question": question})
+
 
 def results(request, question_id):
-    return HttpResponse(f"{question_id} sualının nəticələri.")
+    question = get_object_or_404(Question, pk=question_id)
+    return render(request, "polls/results.html", {"question": question})
+
 
 def vote(request, question_id):
-    return HttpResponse(f"{question_id} sualına səs verirsiniz.")
+    question = get_object_or_404(Question, pk=question_id)
+
+    try:
+        selected_choice = question.choice_set.get(pk=request.POST["choice"])
+    except (KeyError, Choice.DoesNotExist):
+        # Heç nə seçməyibsə yenidən formu göstər və xəta mesajı ver
+        return render(
+            request,
+            "polls/detail.html",
+            {
+                "question": question,
+                "error_message": "You didn't select a choice.",
+            },
+        )
+    else:
+        # Səslərin sayını 1 artır
+        selected_choice.votes = F("votes") + 1
+        selected_choice.save()
+
+        # POST-dan sonra həmişə redirect et
+        return HttpResponseRedirect(
+            reverse("polls:results", args=(question.id,))
+        )
+
 

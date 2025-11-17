@@ -1,10 +1,13 @@
-<h1>Son 5 sual</h1>
 {% if latest_question_list %}
-  <ul>
-  {% for question in latest_question_list %}
-    <li>{{ question.question_text }}</li>
-  {% endfor %}
-  </ul>
+    <ul>
+    {% for question in latest_question_list %}
+        <li>
+            <a href="{% url 'polls:detail' question.id %}">
+                {{ question.question_text }}
+            </a>
+        </li>
+    {% endfor %}
+    </ul>
 {% else %}
-  <p>Hələlik sual yoxdur.</p>
+    <p>No polls are available.</p>
 {% endif %}
